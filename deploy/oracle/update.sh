@@ -59,6 +59,7 @@ main() {
     [ -d .git ] || { git init --quiet && git remote add origin '$repo_url'; }
     # Only the commit being deployed: history is not needed to build.
     git fetch --quiet --depth 1 origin '$BRANCH'
+    [ \"\$(git rev-parse FETCH_HEAD)\" = '$target' ] || { echo 'Target changed; retry deploy'; exit 1; }
     git reset --quiet --hard FETCH_HEAD
     git clean -fdq -e .env -e node_modules -e .next
     set -a; . ./.env; set +a
@@ -68,13 +69,30 @@ main() {
       npm ci
       echo \"\$lock_hash\" > node_modules/.upg-lock-hash
     fi
+    # Build against a disposable database, not the live DB referenced by .env.
+    build_db=\$(mktemp -d)
+    trap 'rm -rf \"\$build_db\"' EXIT
+    export DATABASE_URL=file:\$build_db/uptime.db
+    npm run db:push </dev/null
     npm run build
   "; then
     fail "$target" "build failed"
   fi
 
   echo "==> Backup before switching"
-  sudo -u "$APP_USER" /usr/local/bin/upgsuptime-backup || true
+  # Read the actual DB location as the app user; refuse relative paths because
+  # the deploy builds in a separate checkout. Run the new backup script so a
+  # missing database or failed snapshot stops the deploy before db:push.
+  if ! sudo -u "$APP_USER" bash -c '
+    set -euo pipefail
+    cd "$1"
+    set -a; . ./.env; set +a
+    db_path=${DATABASE_URL#file:}
+    case "$db_path" in /*) ;; *) echo "DATABASE_URL must point to an absolute SQLite path" >&2; exit 1;; esac
+    DB="$db_path" REQUIRE_DATABASE=1 bash "$2/deploy/oracle/backup.sh"
+  ' _ "$APP_DIR" "$BUILD_DIR"; then
+    fail "$target" "database backup failed; no schema changes applied"
+  fi
 
   echo "==> Apply database schema"
   # No terminal here: if drizzle asks to confirm data loss this fails instead of

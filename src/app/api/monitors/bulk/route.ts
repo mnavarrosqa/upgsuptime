@@ -11,7 +11,7 @@ import {
 } from "@/lib/validate-monitor";
 import { parseMonitorConfigForCreate, type ParsedMonitorConfig } from "@/lib/monitor-config";
 import { deriveMonitorNameFromUrl } from "@/lib/derive-monitor-name";
-import { runCheck } from "@/lib/run-check";
+import { dispatchCheck } from "@/lib/check-dispatch";
 import { monitorOwnerFromUser } from "@/lib/monitor-owner";
 import type { Monitor } from "@/db/schema";
 
@@ -121,7 +121,7 @@ export async function POST(request: Request) {
 
   const owner = monitorOwnerFromUser(session.user);
   for (const m of created) {
-    runCheck(m as Monitor, owner).catch((err) => {
+    dispatchCheck(m as Monitor, owner).catch((err) => {
       console.error("[monitors/bulk] immediate check failed for", m.id, err);
     });
   }

@@ -13,7 +13,7 @@ import {
   type AccountImportMonitorError,
   type ParsedMonitorRow,
 } from "@/lib/account-data";
-import { runCheck } from "@/lib/run-check";
+import { dispatchCheck } from "@/lib/check-dispatch";
 import { monitorOwnerFromUser, type MonitorOwner } from "@/lib/monitor-owner";
 import type { Monitor } from "@/db/schema";
 
@@ -126,7 +126,7 @@ async function applyProfilePatch(
 async function triggerChecksForUserMonitors(userId: string, owner: MonitorOwner) {
   const created = await db.select().from(monitor).where(eq(monitor.userId, userId));
   for (const m of created) {
-    runCheck(m as Monitor, owner).catch((err) => {
+    dispatchCheck(m as Monitor, owner).catch((err) => {
       console.error("[account-import/chunked] check failed for", m.id, err);
     });
   }

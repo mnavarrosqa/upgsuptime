@@ -7,7 +7,7 @@ import { eq } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { checkBodySizeLimit } from "@/lib/validate-monitor";
 import { parseMonitorConfigForCreate } from "@/lib/monitor-config";
-import { runCheck } from "@/lib/run-check";
+import { dispatchCheck } from "@/lib/check-dispatch";
 import { monitorOwnerFromUser } from "@/lib/monitor-owner";
 
 export async function GET() {
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
   const [created] = await db.select().from(monitor).where(eq(monitor.id, id));
 
   // Kick off an immediate check so the monitor has data right away
-  runCheck(created, monitorOwnerFromUser(session.user)).catch((err) => {
+  dispatchCheck(created, monitorOwnerFromUser(session.user)).catch((err) => {
     console.error("[monitors] immediate check failed for", id, err);
   });
 

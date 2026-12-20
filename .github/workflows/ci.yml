@@ -10,6 +10,12 @@ on:
 jobs:
   lint-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: file:./uptime-ci.db
+      NEXTAUTH_URL: http://127.0.0.1:3077
+      NEXTAUTH_SECRET: ci-only-not-a-production-secret
+      CRON_SECRET: ci-only-cron-secret
 
     steps:
       - name: Checkout
@@ -29,3 +35,32 @@ jobs:
 
       - name: Test
         run: npm test
+
+      - name: Backup regression tests
+        run: |
+          command -v sqlite3 >/dev/null || (sudo apt-get update && sudo apt-get install -y sqlite3)
+          bash -n deploy/oracle/update.sh
+          bash deploy/oracle/test-backup.sh
+
+      - name: Initialize isolated CI database
+        run: npm run db:push </dev/null
+
+      - name: Build production application
+        run: npm run build
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E smoke test
+        run: npm run test:e2e
+
+      - name: Upload E2E failure traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-failure-traces
+          path: test-results/
+          if-no-files-found: ignore

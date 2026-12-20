@@ -1,6 +1,6 @@
 import { db } from "@/db";
 import { monitor, user } from "@/db/schema";
-import { runCheck } from "@/lib/run-check";
+import { dispatchCheck } from "@/lib/check-dispatch";
 import { isMaintenanceActive } from "@/lib/monitor-config";
 import { inArray, sql } from "drizzle-orm";
 import { normalizeLocale } from "@/i18n/config";
@@ -10,7 +10,20 @@ import type { MonitorOwner } from "@/lib/monitor-owner";
  * Run all monitors that are due for a check.
  * Called by the in-process scheduler (instrumentation.ts) and the HTTP cron endpoint.
  */
+const schedulerState = globalThis as typeof globalThis & { __upgSchedulerRunning?: boolean };
+
 export async function runDueChecks(opts?: { jitter?: boolean }): Promise<{ ran: number }> {
+  // The HTTP cron endpoint and in-process cron use the same guard.
+  if (schedulerState.__upgSchedulerRunning) return { ran: 0 };
+  schedulerState.__upgSchedulerRunning = true;
+  try {
+    return await runDueChecksInternal(opts);
+  } finally {
+    schedulerState.__upgSchedulerRunning = false;
+  }
+}
+
+async function runDueChecksInternal(opts?: { jitter?: boolean }): Promise<{ ran: number }> {
   const now = new Date();
   const nowUnixSeconds = Math.floor(now.getTime() / 1000);
 
@@ -64,7 +77,7 @@ export async function runDueChecks(opts?: { jitter?: boolean }): Promise<{ ran: 
       language: normalizeLocale(null),
     };
     try {
-      await runCheck(m, owner, { maintenanceActive: isMaintenanceActive(m, now) });
+      await dispatchCheck(m, owner, { maintenanceActive: isMaintenanceActive(m, now) });
       ran++;
     } catch (err) {
       console.error("[scheduler] check failed for monitor", m.id, err);

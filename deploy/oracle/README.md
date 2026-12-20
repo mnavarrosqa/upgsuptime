@@ -179,10 +179,13 @@ Editá `/opt/upgsuptime/.env` con `sudo nano /opt/upgsuptime/.env` y reiniciá c
 
 1. Compila la versión nueva en `/opt/upgsuptime-build`, **sin tocar la que está
    corriendo** (en la micro tarda bastante; mientras tanto la app sigue andando).
-2. Si compila bien: backup de la base, aplica el esquema (`db:push`), para la app,
+   El build usa una base temporal, no la de producción.
+2. Si compila bien: backup verificado de la base real (si falla, se cancela el deploy), aplica el esquema (`db:push`), para la app,
    copia la versión nueva y la arranca. Corte: unos segundos.
 3. Si la versión nueva no responde, **vuelve sola a la anterior** y no reintenta ese
-   commit hasta que haya uno nuevo.
+   commit hasta que haya uno nuevo. El rollback es de código, **no del esquema**;
+   las migraciones deben ser compatibles con la versión anterior. Restaurar la base
+   es una decisión explícita, ya que puede perder comprobaciones posteriores al backup.
 
 | Qué | Comando |
 |---|---|
