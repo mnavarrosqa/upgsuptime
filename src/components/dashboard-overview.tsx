@@ -520,6 +520,7 @@ function MonitorCard({ card, nowMs, t }: { card: MonitorCardData; nowMs: number;
 
 function ClientHealth({ monitors }: { monitors: MonitorCardData[] }) {
   const t = useTranslations("dashboard");
+  const tNav = useTranslations("nav");
   const groups = groupByClient(monitors);
   if (!groups.some(g => !!g.key)) return null;
   const rows = groups.map(g => ({...g, down: g.monitors.filter(m => m.kind === "down").length, up: g.monitors.filter(m => m.kind === "up").length, paused: g.monitors.filter(m => m.kind === "paused").length, attention: g.monitors.filter(m => ["degraded", "overdue", "pending"].includes(m.kind)).length})).sort((a,b) => b.down - a.down || b.attention - a.attention);
@@ -527,7 +528,7 @@ function ClientHealth({ monitors }: { monitors: MonitorCardData[] }) {
     <section className="mt-7" aria-label={t("clientOverview")}>
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 className="font-display text-lg font-semibold tracking-tight text-text-primary">{t("clientOverview")}</h2>
-        <Link href="/monitors" className="text-xs font-medium text-text-muted hover:text-text-primary">{t("byClient")}</Link>
+        <Link href="/reports" className="text-xs font-medium text-text-muted hover:text-text-primary">{tNav("reports")}</Link>
       </div>
       <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {rows.map(g => (

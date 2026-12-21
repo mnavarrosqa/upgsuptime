@@ -6,6 +6,7 @@ import { signOut } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import {
   LayoutDashboard,
+  FileChartColumnIncreasing,
   Monitor,
   Bell,
   ShieldCheck,
@@ -36,6 +37,7 @@ const PRIMARY_ICONS: Record<string, React.ComponentType<{ className?: string }>>
   "/dashboard": LayoutDashboard,
   "/monitors": Monitor,
   "/activity": Bell,
+  "/reports": FileChartColumnIncreasing,
 };
 
 const ADMIN_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {

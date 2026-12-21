@@ -7,7 +7,7 @@ import { signOut } from "next-auth/react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LanguageToggle } from "@/components/language-toggle";
 import { useTranslations } from "next-intl";
-import { Bell, BookOpen, CircleHelp, PanelsTopLeft, LogOut, MonitorCheck, Settings2, ShieldCheck, CircleUserRound, UsersRound, ServerCog, Menu } from "lucide-react";
+import { FileChartColumnIncreasing, Bell, BookOpen, CircleHelp, PanelsTopLeft, LogOut, MonitorCheck, Settings2, ShieldCheck, CircleUserRound, UsersRound, ServerCog, Menu } from "lucide-react";
 import { useActivity } from "@/components/activity-context";
 import { Spinner } from "@/components/spinner";
 import { BrandMark } from "@/components/brand-mark";
@@ -19,6 +19,7 @@ const MOBILE_NAV_ICONS = {
   "/dashboard": PanelsTopLeft,
   "/monitors": MonitorCheck,
   "/activity": Bell,
+  "/reports": FileChartColumnIncreasing,
   "/admin": ShieldCheck,
   "/admin/users": UsersRound,
   "/admin/monitors": ServerCog,
@@ -49,10 +50,11 @@ export function AppShell({
   const navigatingTo = isPending && pendingHref ? pendingHref : null;
   const highlightPath = navigatingTo ? hrefPath(navigatingTo) : pathname;
   const mobileLinks = [
-    ...APP_PRIMARY_NAV_LINKS.map(({ href, labelKey }) => ({
+    ...APP_PRIMARY_NAV_LINKS.filter(link => link.href !== "/reports").map(({ href, labelKey }) => ({
       href, label: t(labelKey), Icon: MOBILE_NAV_ICONS[href], exact: href === "/dashboard",
     })),
     { href: "/account", label: t("account"), Icon: CircleUserRound, exact: false },
+    { href: "/reports", label: t("reports"), Icon: FileChartColumnIncreasing, exact: false },
     { href: "/help", label: t("help"), Icon: CircleHelp, exact: false },
     ...(role === "admin" ? APP_ADMIN_NAV_LINKS.map(({ href, labelKey, exact }) => ({
       href, label: tAdmin(labelKey), Icon: MOBILE_NAV_ICONS[href], exact,

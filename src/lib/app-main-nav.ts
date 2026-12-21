@@ -3,6 +3,7 @@ export const APP_PRIMARY_NAV_LINKS = [
   { href: "/dashboard", labelKey: "dashboard" as const },
   { href: "/monitors", labelKey: "monitors" as const },
   { href: "/activity", labelKey: "activity" as const },
+  { href: "/reports", labelKey: "reports" as const },
 ] as const;
 
 export const APP_ADMIN_NAV_LINKS = [

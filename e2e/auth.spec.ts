@@ -40,8 +40,14 @@ test("first admin setup, sign-in and protected dashboard", async ({ page, reques
     const result = db.prepare('INSERT INTO check_result (id, monitor_id, status_code, response_time_ms, ok, created_at) VALUES (?, ?, ?, ?, ?, ?)');
     for (const [index, ok, code, latency] of [[0, 1, 200, 124], [1, 0, 503, 850]]) {
       activate.run(now, ok, ids[index]);
-      result.run(randomUUID(), ids[index], code, latency, ok, now);
+      result.run(randomUUID(), ids[index], code, latency, ok, now - 60);
     }
+    // Include one older check, one excluded maintenance check and another owner's data.
+    result.run(randomUUID(), ids[0], 200, 250, 1, now - 15 * 86400);
+    db.prepare('INSERT INTO check_result (id,monitor_id,ok,during_maintenance,created_at) VALUES (?,?,0,1,?)').run(randomUUID(), ids[0], now - 30);
+    const other = randomUUID();
+    db.prepare('INSERT INTO user (id,email,username,password_hash,created_at) VALUES (?,?,?,?,?)').run(other, "other@example.test", "otherqa", "test-only", now);
+    insert.run(randomUUID(), other, "Private other owner", "Acme", "https://private.example.test", now);
   } finally {
     db.close();
   }
@@ -79,6 +85,35 @@ test("first admin setup, sign-in and protected dashboard", async ({ page, reques
   const publicStatus = await request.get("/api/status/qaadmin");
   expect(publicStatus.status()).toBe(200);
   expect(JSON.stringify(await publicStatus.json())).not.toContain("clientName");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/reports?days=7&client=acme");
+  await expect(page.getByRole("heading", {name: /Availability reports|Informes de disponibilidad/})).toBeVisible();
+  await expect(page.getByRole("row").filter({ hasText: "Portal QA" })).toContainText("124 ms");
+  await expect(page.getByRole("row").filter({ hasText: "Portal QA" })).toContainText("100");
+  await expect(page.getByText("Other QA", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Private other owner")).toHaveCount(0);
+  const csv = await page.request.get("/api/reports/availability?days=7&client=acme");
+  expect(csv.status()).toBe(200);
+  expect(csv.headers()["cache-control"]).toContain("no-store");
+  expect(await csv.text()).toContain('"1","0","100","124"');
+  expect(await csv.text()).toContain('"1","1","0",""');
+  expect(await csv.text()).not.toContain("Private other owner");
+  expect(await csv.text()).not.toContain("Other QA");
+  const csv30 = await page.request.get("/api/reports/availability?days=30&client=acme");
+  expect(await csv30.text()).toContain('"2","0","100","187"');
+  const unassigned = await page.request.get("/api/reports/availability?days=7&client=");
+  expect(await unassigned.text()).toContain('"Other QA"');
+  expect(await unassigned.text()).not.toContain("Portal QA");
+  expect((await request.get("/api/reports/availability")).status()).toBe(401);
+  await page.getByLabel(/Period|Período/).selectOption("30");
+  await page.getByRole("button", { name: /Apply filters|Aplicar filtros/ }).click();
+  await expect(page).toHaveURL(/days=30/);
+  await expect(page.getByRole("row").filter({ hasText: "Portal QA" })).toContainText("187 ms");
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.screenshot({ path: test.info().outputPath(`reports-${width}.png`), fullPage: true, animations: "disabled" });
+  }
   const clear = await page.request.patch(`/api/monitors/${ids[0]}`, { data: { clientName: null } });
   expect(await clear.json()).toMatchObject({ clientName: null });
 

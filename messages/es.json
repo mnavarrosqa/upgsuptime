@@ -362,6 +362,7 @@
     "STATUS_PAGE_TAGLINE_TOO_LONG": "El subtítulo debe tener 400 caracteres o menos."
   },
   "nav": {
+    "reports": "Informes",
     "more": "Más",
     "appTitle": "UPG Monitor",
     "dashboard": "Dashboard",
@@ -391,6 +392,25 @@
     "floatingHelpBubbleAccount": "Cuenta, páginas de estado, exportaciones y claves de API están cubiertas en Ayuda y soporte.",
     "floatingHelpBubbleAdmin": "Las herramientas de administración tienen artículos propios en Ayuda y soporte, visibles solo para administradores.",
     "floatingHelpDismiss": "Ocultar consejo de ayuda"
+  },
+  "reports": {
+    "title": "Informes de disponibilidad",
+    "download": "Descargar CSV",
+    "period": "Período",
+    "days": "Últimos {count} días",
+    "client": "Cliente",
+    "allClients": "Todos los clientes",
+    "unassigned": "Sin cliente",
+    "apply": "Aplicar filtros",
+    "availability": "Disponibilidad",
+    "checks": "Comprobaciones",
+    "failed": "Comprobaciones fallidas",
+    "latency": "Respuesta exitosa promedio",
+    "method": "La disponibilidad es el porcentaje de comprobaciones registradas exitosas, ponderado por cantidad de comprobaciones. Se excluye el mantenimiento; los períodos en pausa o sin datos no implican disponibilidad. No es un SLA basado en tiempo. Los clientes reflejan la configuración actual. El CSV se recalcula al descargar.",
+    "noDataCount": "{count, plural, one {# monitor sin comprobaciones registradas.} other {# monitores sin comprobaciones registradas.}}",
+    "empty": "No hay monitores que coincidan con estos filtros.",
+    "monitorDetails": "Detalle por monitor",
+    "monitor": "Monitor"
   },
   "theme": {
     "switchToLight": "Cambiar a tema claro",
