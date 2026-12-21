@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
-export type MonitorSearchItem = { id: string; name: string; url: string };
+export type MonitorSearchItem = { id: string; name: string; url: string; clientName?: string | null };
 
 type SearchWithTypeaheadProps = {
   monitors: MonitorSearchItem[];
@@ -22,7 +22,7 @@ function matchMonitor(m: MonitorSearchItem, query: string): boolean {
   if (!query.trim()) return true;
   const q = query.trim().toLowerCase();
   return (
-    m.name.toLowerCase().includes(q) || m.url.toLowerCase().includes(q)
+    m.name.toLowerCase().includes(q) || m.url.toLowerCase().includes(q) || (m.clientName ?? "").toLowerCase().includes(q)
   );
 }
 
@@ -144,7 +144,7 @@ export function SearchWithTypeahead({
                 >
                   <span className="block truncate font-medium">{m.name}</span>
                   <span className="block truncate text-xs text-text-muted">
-                    {m.url}
+                    {m.url}{m.clientName ? ` · ${m.clientName}` : ""}
                   </span>
                 </Button>
                 <Link
@@ -171,6 +171,6 @@ export function filterMonitorsBySearch<T extends MonitorSearchItem>(
   const q = query.trim().toLowerCase();
   return monitors.filter(
     (m) =>
-      m.name.toLowerCase().includes(q) || m.url.toLowerCase().includes(q)
+      m.name.toLowerCase().includes(q) || m.url.toLowerCase().includes(q) || (m.clientName ?? "").toLowerCase().includes(q)
   );
 }

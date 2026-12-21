@@ -47,6 +47,7 @@ export type AccountExportUser = {
 export type AccountExportMonitor = {
   id: string;
   name: string;
+  clientName?: string | null;
   url: string;
   intervalMinutes: number;
   timeoutSeconds: number;
@@ -116,6 +117,7 @@ export type AccountExportPayload = {
 export type ParsedMonitorRow = {
   id: string;
   name: string;
+  clientName: string | null;
   url: string;
   intervalMinutes: number;
   timeoutSeconds: number;
@@ -255,6 +257,7 @@ export function parseMonitorFromImport(
     row: {
       id,
       name: config.name,
+      clientName: config.clientName,
       url: config.url,
       intervalMinutes: config.intervalMinutes,
       timeoutSeconds: config.timeoutSeconds,

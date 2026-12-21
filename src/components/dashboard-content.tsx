@@ -25,12 +25,14 @@ import { sortMonitors } from "@/lib/sort-monitors";
 import { isDowntimeAcked } from "@/lib/downtime-ack";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { CircleHelp, ExternalLink } from "lucide-react";
+import { CircleHelp, ExternalLink, FolderOpen, LayoutGrid } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { clientKey, clientMonitorsHref, groupByClient } from "@/lib/client-groups";
 
 type DashboardContentProps = {
   monitors: Monitor[];
+  clientFilter: string | null;
   latestByMonitor: Record<
     string,
     { ok: boolean; responseTimeMs: number | null; message: string | null }
@@ -119,6 +121,7 @@ function MonitorGridCard({
       key={m.id}
       id={m.id}
       name={m.name}
+      clientName={m.clientName}
       url={m.url}
       monitorType={m.type ?? "http"}
       paused={m.paused}
@@ -165,7 +168,7 @@ function MonitorGrid({ monitors, latestByMonitor, trendByMonitor, uptimeByMonito
   );
 
   const multipleGroups =
-    [downMonitors, pausedMonitors, [...upMonitors, ...uncheckedMonitors]].filter((g) => g.length > 0).length > 1;
+    [downMonitors, pausedMonitors, upMonitors, uncheckedMonitors].filter((g) => g.length > 0).length > 1;
 
   return (
     <ul className="mt-5 grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,21rem),1fr))]">
@@ -189,18 +192,23 @@ function MonitorGrid({ monitors, latestByMonitor, trendByMonitor, uptimeByMonito
           ))}
         </>
       )}
-      {(upMonitors.length > 0 || uncheckedMonitors.length > 0) && (
+      {upMonitors.length > 0 && (
         <>
           {multipleGroups && (
             <SectionHeading tone="up">
-              {t("sectionOperational", { count: upMonitors.length + uncheckedMonitors.length })}
+              {t("sectionOperational", { count: upMonitors.length })}
             </SectionHeading>
           )}
           {upMonitors.map((m, index) => (
             <MonitorGridCard key={m.id} m={m} index={index} latestByMonitor={latestByMonitor} trendByMonitor={trendByMonitor} uptimeByMonitor={uptimeByMonitor} />
           ))}
+        </>
+      )}
+      {uncheckedMonitors.length > 0 && (
+        <>
+          {multipleGroups && <SectionHeading>{t("sectionPending", { count: uncheckedMonitors.length })}</SectionHeading>}
           {uncheckedMonitors.map((m, index) => (
-            <MonitorGridCard key={m.id} m={m} index={index + upMonitors.length} latestByMonitor={latestByMonitor} trendByMonitor={trendByMonitor} uptimeByMonitor={uptimeByMonitor} />
+            <MonitorGridCard key={m.id} m={m} index={index} latestByMonitor={latestByMonitor} trendByMonitor={trendByMonitor} uptimeByMonitor={uptimeByMonitor} />
           ))}
         </>
       )}
@@ -210,6 +218,7 @@ function MonitorGrid({ monitors, latestByMonitor, trendByMonitor, uptimeByMonito
 
 export function DashboardContent({
   monitors,
+  clientFilter,
   latestByMonitor,
   trendByMonitor,
   uptimeByMonitor,
@@ -223,6 +232,12 @@ export function DashboardContent({
   const tNav = useTranslations("nav");
   const tSort = useTranslations("sort");
   const [searchQuery, setSearchQuery] = useState("");
+  const [groupMode, setGroupMode] = useState<"client" | "status" | null>(null);
+  const clientGroups = useMemo(() => groupByClient(monitors), [monitors]);
+  const hasClients = clientGroups.some((group) => !!group.key);
+  const grouping = groupMode ?? (hasClients ? "client" : "status");
+  const activeClient = clientFilter === null ? null : clientKey(clientFilter);
+  const clientScoped = useMemo(() => activeClient === null ? monitors : monitors.filter((m) => clientKey(m.clientName) === activeClient), [monitors, activeClient]);
   const [sortBy, setSortBy] = useState<{ field: string; direction: "asc" | "desc" }>({
     field: "name",
     direction: "asc",
@@ -234,12 +249,12 @@ export function DashboardContent({
   // Memoize derived collections so they are not recomputed on every render
   // (e.g. sort state or onboarding state changes) — Rule 5.1.
   const searchItems: MonitorSearchItem[] = useMemo(
-    () => monitors.map((m) => ({ id: m.id, name: m.name, url: m.url })),
-    [monitors]
+    () => clientScoped.map((m) => ({ id: m.id, name: m.name, url: m.url, clientName: m.clientName })),
+    [clientScoped]
   );
   const filteredMonitors = useMemo(
-    () => filterMonitorsBySearch(monitors, searchQuery),
-    [monitors, searchQuery]
+    () => filterMonitorsBySearch(clientScoped, searchQuery),
+    [clientScoped, searchQuery]
   );
 
   const sortOptions = useMemo(
@@ -253,7 +268,7 @@ export function DashboardContent({
     [tSort]
   );
 
-  const { downCount, pausedCount, hasMonitors, allPaused, locationLabel } = useMemo(() => {
+  const { downCount, pausedCount, pendingCount, hasMonitors, allPaused, locationLabel } = useMemo(() => {
     const paused = monitors.filter((m) => m.paused).length;
     const down = monitors.filter((m) => {
       const latest = latestByMonitor[m.id];
@@ -263,18 +278,19 @@ export function DashboardContent({
     return {
       downCount: down,
       pausedCount: paused,
+      pendingCount: monitors.filter(m => !m.paused && !latestByMonitor[m.id]).length,
       hasMonitors: has,
       allPaused: has && paused === monitors.length,
       locationLabel: checkLocation ?? t("statValueLocationUnknown"),
     };
   }, [monitors, latestByMonitor, checkLocation, t]);
 
-  const statusTone = downCount > 0 ? "down" : allPaused ? "paused" : "up";
+  const statusTone = downCount > 0 ? "down" : allPaused || pendingCount > 0 ? "paused" : "up";
   const statusLabel = downCount > 0
     ? t("downCount", { count: downCount })
     : allPaused
       ? t("allPaused")
-      : t("allOperational");
+      : pendingCount > 0 ? t("sectionPending", { count: pendingCount }) : t("allOperational");
 
   return (
     <>
@@ -392,6 +408,22 @@ export function DashboardContent({
         </div>
       )}
 
+      {hasMonitors && (hasClients || activeClient !== null) && (
+        <div className="mt-3 flex flex-wrap items-center gap-2.5">
+          <div role="group" aria-label={t("groupBy")} className="inline-flex w-full rounded-xl border border-border bg-bg-card p-1 sm:w-auto">
+            {([{ value: "client", label: t("byClient"), Icon: FolderOpen }, { value: "status", label: t("byStatus"), Icon: LayoutGrid }] as const).map(({ value, label, Icon }) => (
+              <button key={value} type="button" aria-pressed={grouping === value} onClick={() => setGroupMode(value)} className={cn("inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring", grouping === value ? "bg-bg-elevated text-text-primary shadow-sm" : "text-text-muted hover:text-text-primary")}><Icon className="size-4" aria-hidden />{label}</button>
+            ))}
+          </div>
+          <select aria-label={t("clientFilter")} value={activeClient === null ? "all" : `client:${activeClient}`} onChange={(e) => router.replace(e.target.value === "all" ? "/monitors" : clientMonitorsHref(e.target.value.slice(7)), { scroll: false })} className="min-h-11 min-w-0 max-w-full flex-1 rounded-xl border border-border bg-bg-card px-3 text-sm text-text-primary sm:flex-none">
+            <option value="all">{t("allClients")}</option>
+            {activeClient !== null && !clientGroups.some(g => g.key === activeClient) && <option value={`client:${activeClient}`}>{activeClient || t("unassigned")}</option>}
+            {clientGroups.map(group => <option key={group.key} value={`client:${group.key}`}>{group.name ?? t("unassigned")}</option>)}
+          </select>
+          <p className="ml-auto text-xs tabular-nums text-text-muted">{t("monitorCount", { count: filteredMonitors.length })}</p>
+        </div>
+      )}
+
       {!hasMonitors ? null : filteredMonitors.length === 0 ? (
         <div className="mt-10 max-w-md">
           <h2 className="font-display text-lg font-semibold tracking-tight text-text-primary">
@@ -401,11 +433,23 @@ export function DashboardContent({
           <Button
             type="button"
             variant="link"
-            onClick={() => setSearchQuery("")}
+            onClick={() => { setSearchQuery(""); if (activeClient !== null) router.replace("/monitors", { scroll: false }); }}
             className="mt-3 h-auto p-0 text-sm font-medium text-primary underline-offset-4 hover:text-primary/80"
           >
-            {t("clearSearch")}
+            {t("clearFilters")}
           </Button>
+        </div>
+      ) : grouping === "client" && hasClients ? (
+        <div className="mt-5 space-y-8">
+          {groupByClient(filteredMonitors).map(group => (
+            <section key={group.key} aria-label={group.name ?? t("unassigned")}>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
+                <h2 className="flex min-w-0 items-center gap-2 text-base font-semibold text-text-primary"><FolderOpen className="size-4 shrink-0 text-text-muted" aria-hidden /><span className="break-all">{group.name ?? t("unassigned")}</span></h2>
+                <span className="text-xs tabular-nums text-text-muted">{t("monitorCount", { count: group.monitors.length })}</span>
+              </div>
+              <MonitorGrid monitors={group.monitors} latestByMonitor={latestByMonitor} trendByMonitor={trendByMonitor} uptimeByMonitor={uptimeByMonitor} sortBy={sortBy} />
+            </section>
+          ))}
         </div>
       ) : (
         <MonitorGrid

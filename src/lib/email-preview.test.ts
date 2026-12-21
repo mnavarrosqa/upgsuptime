@@ -17,6 +17,7 @@ const fixtureMonitor = {
   id: "preview-monitor",
   userId: "preview-user",
   name: "API Gateway",
+  clientName: null,
   url: "https://api.example.com/health",
   intervalMinutes: 5,
   timeoutSeconds: 15,

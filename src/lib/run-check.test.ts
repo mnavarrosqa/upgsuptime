@@ -72,6 +72,7 @@ function buildMonitor(overrides: Partial<Monitor> = {}): Monitor {
     id: "monitor-1",
     userId: "user-1",
     name: "Site",
+    clientName: null,
     url: "https://example.com/health",
     intervalMinutes: 5,
     timeoutSeconds: 15,

@@ -6,7 +6,7 @@ import { formatNumber, formatPercent } from "@/lib/number-format";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
-import { Activity, Clock, ExternalLink, ShieldAlert, ChartSpline, TrendingDown, Zap } from "lucide-react";
+import { Activity, Clock, ExternalLink, ShieldAlert, ChartSpline, TrendingDown, Zap, FolderOpen, ChevronRight } from "lucide-react";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { DashboardAddMonitor } from "@/components/dashboard-add-monitor";
 import { FleetTrendClient } from "@/components/dashboard-charts-client";
@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import type { ActivityItem } from "@/lib/activity-item";
 import type { FleetTrendPoint, RankingPoint } from "@/components/dashboard-charts";
 import { trendHasSignal } from "@/lib/dashboard-overview-stats";
+import { clientMonitorsHref, groupByClient } from "@/lib/client-groups";
 
 export type OverviewAttentionKind = "down" | "degraded" | "overdue" | "pending";
 
@@ -45,6 +46,7 @@ export type OverviewNamedStat = {
 export type MonitorCardData = {
   id: string;
   name: string;
+  clientName?: string | null;
   url: string;
   type: string;
   kind: "up" | "down" | "degraded" | "overdue" | "pending" | "paused";
@@ -476,8 +478,9 @@ function MonitorCard({ card, nowMs, t }: { card: MonitorCardData; nowMs: number;
           aria-hidden
         />
         <MonitorFavicon src={faviconSrc(card.url, card.type)} size="sm" />
-        <span className="min-w-0 flex-1 truncate text-sm font-medium text-text-primary">
-          {card.name}
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-medium text-text-primary">{card.name}</span>
+          {card.clientName && <span className="block truncate text-[11px] text-text-muted">{card.clientName}</span>}
         </span>
         {statusText ? (
           <span
@@ -512,6 +515,41 @@ function MonitorCard({ card, nowMs, t }: { card: MonitorCardData; nowMs: number;
         ) : null}
       </div>
     </Link>
+  );
+}
+
+function ClientHealth({ monitors }: { monitors: MonitorCardData[] }) {
+  const t = useTranslations("dashboard");
+  const groups = groupByClient(monitors);
+  if (!groups.some(g => !!g.key)) return null;
+  const rows = groups.map(g => ({...g, down: g.monitors.filter(m => m.kind === "down").length, up: g.monitors.filter(m => m.kind === "up").length, paused: g.monitors.filter(m => m.kind === "paused").length, attention: g.monitors.filter(m => ["degraded", "overdue", "pending"].includes(m.kind)).length})).sort((a,b) => b.down - a.down || b.attention - a.attention);
+  return (
+    <section className="mt-7" aria-label={t("clientOverview")}>
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 className="font-display text-lg font-semibold tracking-tight text-text-primary">{t("clientOverview")}</h2>
+        <Link href="/monitors" className="text-xs font-medium text-text-muted hover:text-text-primary">{t("byClient")}</Link>
+      </div>
+      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+        {rows.map(g => (
+          <Link key={g.key} href={clientMonitorsHref(g.key)} className="group min-w-0 rounded-xl border border-border bg-bg-card p-3.5 transition-colors hover:border-border-strong focus-visible:outline-2 focus-visible:outline-ring">
+            <div className="flex items-center gap-2">
+              <FolderOpen className="size-4 shrink-0 text-text-muted" aria-hidden />
+              <h3 className="min-w-0 flex-1 truncate text-sm font-semibold text-text-primary" title={g.name ?? t("unassigned")}>{g.name ?? t("unassigned")}</h3>
+              <ChevronRight className="size-4 shrink-0 text-text-muted motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" aria-hidden />
+            </div>
+            <div className="mt-2.5 flex h-2 overflow-hidden rounded-full bg-border-muted" aria-hidden>
+              {([{ n: g.down, c: "bg-status-down" }, { n: g.attention, c: "bg-status-warn" }, { n: g.up, c: "bg-status-up" }, { n: g.paused, c: "bg-text-muted/50" }]).filter(v => v.n > 0).map(v => <span key={v.c} className={v.c} style={{flex: v.n}} />)}
+            </div>
+            <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs tabular-nums">
+              {g.down > 0 && <span className="text-status-down">{t("groupDown", {count:g.down})}</span>}
+              {g.attention > 0 && <span className="text-status-warn">{t("groupAttention", {count:g.attention})}</span>}
+              {g.up > 0 && <span className="text-status-up">{t("groupUp", {count:g.up})}</span>}
+              {g.paused > 0 && <span className="text-text-muted">{t("groupPaused", {count:g.paused})}</span>}
+            </div>
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -685,8 +723,14 @@ export function DashboardOverview({
               ))}
             </dl>
 
+            <ClientHealth monitors={monitorCards} />
+
             {/* ── Monitor grid ── */}
-            <div className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div className="mt-7 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-lg font-semibold tracking-tight text-text-primary">{tDash("fleetStatus")}</h2>
+              <DashboardAddMonitor />
+            </div>
+            <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
               {monitorCards.map((card) => (
                 <MonitorCard key={card.id} card={card} nowMs={nowMs} t={t} />
               ))}

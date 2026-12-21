@@ -51,6 +51,7 @@ export async function GET(request: Request) {
     monitors: monitors.map((m) => ({
       id: m.id,
       name: m.name,
+      clientName: m.clientName,
       url: m.url,
       intervalMinutes: m.intervalMinutes,
       timeoutSeconds: m.timeoutSeconds,

@@ -52,6 +52,7 @@ export function EditMonitorForm({
   const monitorType = (monitor.type ?? "http") as "http" | "keyword" | "dns" | "tcp";
 
   const [name, setName] = useState(monitor.name);
+  const [clientName, setClientName] = useState(monitor.clientName ?? "");
   const [url, setUrl] = useState(monitor.url);
   const [intervalMinutes, setIntervalMinutes] = useState(monitor.intervalMinutes);
   const [alertEmail, setAlertEmail] = useState(!!monitor.alertEmail);
@@ -124,6 +125,7 @@ export function EditMonitorForm({
     try {
       const bodyObj: Record<string, unknown> = {
         name,
+        clientName: clientName.trim() || null,
         url,
         intervalMinutes,
         alertEmail,
@@ -226,6 +228,12 @@ export function EditMonitorForm({
           required
           className={inputClass}
         />
+      </div>
+
+      <div>
+        <Label htmlFor="edit-client" className={labelClass}>{tForm("clientName")}</Label>
+        <Input id="edit-client" type="text" maxLength={80} value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder={tForm("clientPlaceholder")} className={inputClass} />
+        <p className="mt-1.5 text-xs text-text-muted">{tForm("clientHint")}</p>
       </div>
 
       {/* URL / Hostname */}

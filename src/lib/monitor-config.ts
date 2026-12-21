@@ -28,6 +28,7 @@ export type RequestHeader = {
 
 export type ParsedMonitorConfig = {
   name: string;
+  clientName: string | null;
   url: string;
   intervalMinutes: number;
   timeoutSeconds: number;
@@ -226,6 +227,12 @@ function parseMonitorConfig(
   const type = existing ? (existing.type ?? "http") : parseMonitorType(input.type);
 
   const name = stringField(input.name, existing?.name ?? "");
+  const clientInput = input.clientName === undefined ? existing?.clientName ?? null : input.clientName;
+  if (clientInput !== null && typeof clientInput !== "string") return { ok: false, error: "Client name must be text" };
+  const clientName = typeof clientInput === "string" ? clientInput.normalize("NFC").trim().replace(/\s+/g, " ") || null : null;
+  if (clientName && (clientName.length > 80 || /[\u0000-\u001f\u007f]/.test(clientName))) {
+    return { ok: false, error: "Client name must be at most 80 characters and contain no control characters" };
+  }
   const url = stringField(input.url, existing?.url ?? "");
   const intervalMinutes = parseNumber(input.intervalMinutes, existing?.intervalMinutes ?? 5, 1, 60);
   const timeoutSeconds = parseNumber(input.timeoutSeconds, existing?.timeoutSeconds ?? 15, 5, 120);
@@ -366,6 +373,7 @@ function parseMonitorConfig(
     ok: true,
     config: {
       name,
+      clientName,
       url: type === "tcp" ? tcpHost ?? "" : url,
       intervalMinutes,
       timeoutSeconds,

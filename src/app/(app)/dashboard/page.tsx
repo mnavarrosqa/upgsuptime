@@ -299,6 +299,7 @@ export default async function DashboardPage() {
     return {
       id: m.id,
       name: m.name,
+      clientName: m.clientName,
       url: m.url,
       type: m.type,
       kind,
