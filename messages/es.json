@@ -393,6 +393,28 @@
     "floatingHelpBubbleAdmin": "Las herramientas de administración tienen artículos propios en Ayuda y soporte, visibles solo para administradores.",
     "floatingHelpDismiss": "Ocultar consejo de ayuda"
   },
+  "monthlyReports": {
+    "pdf": "Descargar PDF",
+    "title": "Envío mensual por correo",
+    "schedule": "Envía el PDF del mes calendario anterior el día 1 a las 09:00 de Argentina (12:00 UTC). Al guardar o activar comienza el mes próximo. Si cambian los monitores, se pausa el envío hasta revisarlos. Un correo cuyo envío ya comenzó no se puede recuperar.",
+    "active": "Activado",
+    "inactive": "Desactivado",
+    "recipient": "Correo del destinatario",
+    "enable": "Activar envío mensual",
+    "save": "Guardar envío mensual",
+    "smtpMissing": "SMTP no está configurado. Los envíos esperarán hasta que el correo esté disponible.",
+    "membershipChanged": "Cambió la lista de monitores. Revisá la selección y guardá la configuración antes de activar el envío.",
+    "lastAttempt": "Último intento: {month} — {status}",
+    "starts": "Comienza: {month}",
+    "sent": "Aceptado por SMTP",
+    "failed": "Fallido o incierto; revisar registros de correo",
+    "review": "Requiere revisión",
+    "sending": "Enviando o interrumpido; verificar antes de reenviar",
+    "savedNext": "Guardado. Primer envío previsto: {month}.",
+    "disabled": "Envío mensual desactivado.",
+    "error": "No se pudo guardar. Revisá el destinatario y volvé a intentar.",
+    "selectClient": "Seleccioná un cliente con nombre para configurar el envío mensual de PDF."
+  },
   "reports": {
     "title": "Informes de disponibilidad",
     "download": "Descargar CSV",

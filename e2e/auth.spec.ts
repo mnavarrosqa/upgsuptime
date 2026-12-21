@@ -1,10 +1,12 @@
 import { expect, test } from "@playwright/test";
 import Database from "better-sqlite3";
+import { writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 
 // One independent lifecycle against a fresh test-only database, with no network
 // requests to real monitor destinations or production services.
 test("first admin setup, sign-in and protected dashboard", async ({ page, request, browser }) => {
+  test.setTimeout(60_000);
   const email = "qa-admin@example.test";
   const password = "test-only-password-123";
   await expect.poll(async () => (await (await request.get("/api/setup/status")).json()).needsSetup).toBe(true);
@@ -92,6 +94,27 @@ test("first admin setup, sign-in and protected dashboard", async ({ page, reques
   await expect(page.getByRole("row").filter({ hasText: "Portal QA" })).toContainText("100");
   await expect(page.getByText("Other QA", { exact: true })).toHaveCount(0);
   await expect(page.getByText("Private other owner")).toHaveCount(0);
+  const pdf = await page.request.get("/api/reports/pdf?days=7&client=acme");
+  expect(pdf.status()).toBe(200);
+  expect(pdf.headers()["content-type"]).toBe("application/pdf");
+  expect(pdf.headers()["cache-control"]).toContain("no-store");
+  const pdfBytes = await pdf.body();
+  expect(pdfBytes.subarray(0,5).toString()).toBe("%PDF-");
+  await writeFile(test.info().outputPath("availability-example.pdf"), pdfBytes);
+  expect((await request.get("/api/reports/pdf?days=7")).status()).toBe(401);
+  expect((await request.put("/api/reports/monthly", { data: { client: "acme", enabled: true, recipient: "qa@example.test" } })).status()).toBe(401);
+  expect((await page.request.put("/api/reports/monthly", { data: { client: "unknown", enabled: true, recipient: "qa@example.test" } })).status()).toBe(404);
+  expect((await page.request.put("/api/reports/monthly", { data: { client: "acme", enabled: true, recipient: "qa@example.test,other@example.test" } })).status()).toBe(400);
+  await page.getByLabel(/Recipient email|Correo del destinatario/).fill("qa@example.test");
+  await page.getByLabel(/Enable monthly delivery|Activar envío mensual/).check();
+  await page.getByRole("button", { name: /Save email settings|Guardar envío mensual/ }).click();
+  await expect(page.getByText(/Saved. First eligible delivery|Guardado. Primer envío previsto/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel(/Enable monthly delivery|Activar envío mensual/)).toBeChecked();
+  await expect(page.getByLabel(/Recipient email|Correo del destinatario/)).toHaveValue("qa@example.test");
+  await page.getByLabel(/Enable monthly delivery|Activar envío mensual/).uncheck();
+  await page.getByRole("button", { name: /Save email settings|Guardar envío mensual/ }).click();
+  await expect(page.getByText(/Monthly delivery disabled|Envío mensual desactivado/)).toBeVisible();
   const csv = await page.request.get("/api/reports/availability?days=7&client=acme");
   expect(csv.status()).toBe(200);
   expect(csv.headers()["cache-control"]).toContain("no-store");

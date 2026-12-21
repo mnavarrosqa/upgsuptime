@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, index, primaryKey } from "drizzle-orm/sqlite-core";
 
 export const user = sqliteTable("user", {
   id: text("id").primaryKey(),
@@ -157,6 +157,19 @@ export const pushDevice = sqliteTable("push_device", {
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   lastSeenAt: integer("last_seen_at", { mode: "timestamp" }).notNull(),
 });
+
+/** Private, opt-in monthly report delivery settings. Claims survive process restarts. */
+export const monthlyReportSchedule = sqliteTable("monthly_report_schedule", {
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  clientKey: text("client_key").notNull(),
+  recipient: text("recipient").notNull(),
+  enabled: integer("enabled", { mode: "boolean" }).notNull().default(false),
+  monitorIds: text("monitor_ids").notNull(),
+  revision: text("revision").notNull(),
+  startMonth: text("start_month").notNull(),
+  lastPeriod: text("last_period"),
+  lastStatus: text("last_status", { enum: ["sending", "sent", "failed", "review"] }),
+}, table => [primaryKey({ columns: [table.userId, table.clientKey] })]);
 
 export type User = typeof user.$inferSelect;
 export type NewUser = typeof user.$inferInsert;

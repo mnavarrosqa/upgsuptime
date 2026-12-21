@@ -393,6 +393,28 @@
     "floatingHelpBubbleAdmin": "Admin tools have their own Help & Support articles, visible only to admins.",
     "floatingHelpDismiss": "Dismiss help tip"
   },
+  "monthlyReports": {
+    "pdf": "Download PDF",
+    "title": "Monthly email",
+    "schedule": "Send the previous calendar month's PDF on the 1st at 12:00 UTC. Saving or enabling starts next month. Review changes in monitor membership; delivery is paused if the group changes. A message already being sent cannot be recalled.",
+    "active": "Enabled",
+    "inactive": "Disabled",
+    "recipient": "Recipient email",
+    "enable": "Enable monthly delivery",
+    "save": "Save email settings",
+    "smtpMissing": "SMTP is not configured. Delivery will wait until mail is available.",
+    "membershipChanged": "Monitor membership changed. Review the selection and save settings again before enabling delivery.",
+    "lastAttempt": "Last attempt: {month} — {status}",
+    "starts": "Starts: {month}",
+    "sent": "Accepted by SMTP",
+    "failed": "Failed or uncertain; check mail logs",
+    "review": "Needs review",
+    "sending": "Sending or interrupted; verify before resending",
+    "savedNext": "Saved. First eligible delivery: {month}.",
+    "disabled": "Monthly delivery disabled.",
+    "error": "Could not save settings. Check the recipient and try again.",
+    "selectClient": "Select a named client to configure monthly PDF email delivery."
+  },
   "reports": {
     "title": "Availability reports",
     "download": "Download CSV",

@@ -20,7 +20,7 @@ function getAllowedDevOrigins(): string[] {
 }
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["better-sqlite3"],
+  serverExternalPackages: ["better-sqlite3", "pdfkit"],
   webpack(config, { isServer }) {
     if (isServer) {
       config.externalsPresets = { ...config.externalsPresets, node: true };

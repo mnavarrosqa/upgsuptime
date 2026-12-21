@@ -25,5 +25,15 @@ export async function register() {
     }
   });
 
+  // Report sends are independent of check scheduling and protected by durable DB claims.
+  const { runMonthlyReports } = await import("./lib/monthly-reports");
+  new Cron("*/15 * * * *", { protect: true }, async () => {
+    try {
+      const counts = await runMonthlyReports();
+      if (counts.sent || counts.failed || counts.review) console.log("[monthly-reports]", counts);
+    } catch {
+      console.error("[monthly-reports] scheduler tick failed");
+    }
+  });
   console.log("[scheduler] started — ticking every 30s");
 }
