@@ -71,6 +71,13 @@
       "when": 1797811828689,
       "tag": "0009_monitor_client_name",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1797813955091,
+      "tag": "0010_monthly_report_schedule",
+      "breakpoints": true
     }
   ]
 }

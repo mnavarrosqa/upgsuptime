@@ -30,6 +30,23 @@ CSV download. Availability is successful recorded checks divided by eligible che
 and missing latency samples. No observations are represented by an em dash or empty
 CSV value. The filter applies to both the page and CSV, which is recomputed at download time.
 
+### PDF and monthly reports
+
+Download the branded PDF for the same selected filters. To schedule a monthly PDF,
+select a named client, enter a single recipient, explicitly enable delivery and save.
+The first eligible run is the next calendar month: on day 1 at 12:00 UTC (09:00 Argentina),
+the worker reports the previous UTC calendar month. It catches up only within the
+current execution month, and uses the current client assignment.
+
+The scheduler requires configured SMTP and one scheduler owner (or authenticated
+`POST /api/cron/monthly-reports` every 15 minutes, with the existing cron secret).
+No schedule is enabled by default; settings are private and are not included in account
+exports/imports to avoid activating external delivery from restored data. Server DB
+backups include them. Changes in group membership pause delivery until reviewed and
+saved again. A persistent claim prevents duplicate attempts, including across restarts.
+An SMTP failure or interrupted claim is not retried automatically; check the latest
+status and SMTP logs. Acceptance by SMTP is not proof of inbox delivery.
+
 ## Production
 
 **Oracle Cloud (Always Free):** step-by-step guide with an install script, systemd service, HTTPS via Caddy and daily backups in [deploy/oracle/README.md](deploy/oracle/README.md).

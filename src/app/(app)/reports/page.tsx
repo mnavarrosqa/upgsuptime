@@ -2,17 +2,22 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Download, FileChartColumnIncreasing } from "lucide-react";
+import { Download, FileText, FileChartColumnIncreasing } from "lucide-react";
 import { authOptions } from "@/lib/auth";
 import { loadAvailabilityReport } from "@/lib/availability-report-data";
 import { reportFilters, reportGroups, reportMetrics, reportRange, REPORT_PERIODS } from "@/lib/availability-report";
 import { clientKey, groupByClient } from "@/lib/client-groups";
 import { formatNumber } from "@/lib/number-format";
+import { MonthlyReportSettings } from "@/components/monthly-report-settings";
+import { monthlyReportSchedule } from "@/db/schema";
+import { db } from "@/db";
+import { and, eq } from "drizzle-orm";
+import { membershipFingerprint } from "@/lib/monthly-report-period";
 
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<{ days?: string; client?: string; scope?: string }> }) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) redirect("/login");
-  const [params, locale, t] = await Promise.all([searchParams, getLocale(), getTranslations("reports")]);
+  const [params, locale, t, tm] = await Promise.all([searchParams, getLocale(), getTranslations("reports"), getTranslations("monthlyReports")]);
   // Scope uses a prefix so "all" can still be a real client name.
   const scope = typeof params.scope === "string" ? params.scope : null;
   const rawClient = scope?.startsWith("client:") ? scope.slice(7) : scope === "all" ? null : typeof params.client === "string" ? params.client : null;
@@ -23,6 +28,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const groups = reportGroups(rows);
   const summary = reportMetrics(rows);
   const choices = groupByClient(allRows);
+  const [schedule] = client ? await db.select().from(monthlyReportSchedule).where(and(eq(monthlyReportSchedule.userId, session.user.id), eq(monthlyReportSchedule.clientKey, client))) : [];
+  const membershipChanged = !!schedule && membershipFingerprint(rows.map(r => r.id)) !== schedule.monitorIds;
   const csvParams = new URLSearchParams({ days: String(days) });
   if (client !== null) csvParams.set("client", client);
   const pct = (n: number | null) => n === null ? "—" : (n / 100).toLocaleString(locale, { style: "percent", maximumFractionDigits: 3 });
@@ -35,7 +42,10 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       <header className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="font-display text-3xl font-semibold tracking-tight">{t("title")}</h1>
-          <a href={`/api/reports/availability?${csvParams}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-foreground"><Download className="size-4" />{t("download")}</a>
+          <div className="flex flex-wrap gap-2">
+            <a href={`/api/reports/availability?${csvParams}`} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-bg-card px-4 text-sm font-semibold"><Download className="size-4" />{t("download")}</a>
+            <a href={`/api/reports/pdf?${csvParams}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-foreground"><FileText className="size-4" />{tm("pdf")}</a>
+          </div>
         </div>
         <p className="text-sm text-text-muted">{timestamp(range.from)} – {timestamp(range.to)} UTC</p>
       </header>
@@ -54,6 +64,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         </label>
         <button type="submit" className="min-h-11 rounded-lg border border-border bg-bg-page px-4 text-sm font-medium hover:bg-bg-elevated">{t("apply")}</button>
       </form>
+      {client && rows.length > 0 ? <MonthlyReportSettings key={client} client={client} initial={schedule ?? null} smtpConfigured={!!process.env.SMTP_HOST} membershipChanged={membershipChanged} /> : <p className="text-xs text-text-muted">{tm("selectClient")}</p>}
       <dl className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         {[
           [t("availability"), pct(summary.availability)],
