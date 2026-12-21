@@ -3,7 +3,7 @@ import { db } from "@/db";
 import { monitor } from "@/db/schema";
 import { apiError, apiJson, getApiUser } from "@/lib/api-v1";
 import { isMaintenanceActive } from "@/lib/monitor-config";
-import { runCheck } from "@/lib/run-check";
+import { dispatchCheck } from "@/lib/check-dispatch";
 
 /** Runs a check right now and returns its result. */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -17,7 +17,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!m) return apiError(404, "NOT_FOUND");
 
   try {
-    const result = await runCheck(
+    const result = await dispatchCheck(
       m,
       { email: user.email, language: user.language },
       { maintenanceActive: isMaintenanceActive(m), manual: true },

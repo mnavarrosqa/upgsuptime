@@ -15,7 +15,7 @@ import {
   type AccountImportMonitorError,
   type ParsedMonitorRow,
 } from "@/lib/account-data";
-import { runCheck } from "@/lib/run-check";
+import { dispatchCheck } from "@/lib/check-dispatch";
 import { monitorOwnerFromUser } from "@/lib/monitor-owner";
 import type { Monitor } from "@/db/schema";
 
@@ -365,7 +365,7 @@ export async function POST(request: Request) {
       .where(eq(monitor.userId, userId));
 
     for (const m of created) {
-      runCheck(m as Monitor, owner).catch((err) => {
+      dispatchCheck(m as Monitor, owner).catch((err) => {
         console.error("[account-import] check failed for", m.id, err);
       });
     }
@@ -445,7 +445,7 @@ export async function POST(request: Request) {
   const idSet = new Set(newIds);
   for (const m of appended) {
     if (idSet.has(m.id)) {
-      runCheck(m as Monitor, owner).catch((err) => {
+      dispatchCheck(m as Monitor, owner).catch((err) => {
         console.error("[account-import] check failed for", m.id, err);
       });
     }

@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { monitor } from "@/db/schema";
 import { eq, and } from "drizzle-orm";
-import { runCheck } from "@/lib/run-check";
+import { dispatchCheck } from "@/lib/check-dispatch";
 import { monitorOwnerFromUser } from "@/lib/monitor-owner";
 import { isMaintenanceActive } from "@/lib/monitor-config";
 
@@ -27,7 +27,7 @@ export async function POST(
   }
 
   try {
-    const result = await runCheck(m, monitorOwnerFromUser(session.user), {
+    const result = await dispatchCheck(m, monitorOwnerFromUser(session.user), {
       maintenanceActive: isMaintenanceActive(m),
       manual: true,
     });

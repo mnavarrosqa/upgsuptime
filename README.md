@@ -58,3 +58,33 @@ For remote development, set `ALLOWED_DEV_ORIGINS` in `.env` as a comma-separated
 ## Security
 
 Do not commit secrets. In production, use HTTPS and never log `x-cron-secret`, auth headers, or secrets in URLs.
+
+## Quality gates
+
+CI runs ESLint, Vitest, a production build on an isolated SQLite database, TypeScript
+and a headless Chromium smoke test (first setup, login, owned monitor list and guest
+redirect). No production database, real monitor URL or SMTP/FCM credentials are used.
+
+To run the browser smoke test locally (Node 22, Bash):
+
+```bash
+npm ci
+# Use an isolated DB for the build as well.
+export DATABASE_URL=file:./uptime-ci.db NEXTAUTH_URL=http://127.0.0.1:3077
+export NEXTAUTH_SECRET=local-test-only CRON_SECRET=local-test-only
+npm run db:push
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+`test:e2e` creates and deletes its own temporary database and refuses to reuse a
+running server on port 3077. `PLAYWRIGHT_CHROMIUM_EXECUTABLE` can point to a locally
+installed Chromium. Unit tests: `npm test`; type checks: `npm run typecheck`.
+
+All local check entry points (cron, web/API manual checks, creation and imports)
+share a single in-flight promise per monitor in a Node process. Concurrent callers
+receive the same outcome instead of recording two checks; different monitors can
+still run in parallel. Scheduler ticks also cannot overlap inside one process.
+This does not coordinate multiple processes or remote agents; retain a single
+scheduler owner until distributed coordination is implemented.

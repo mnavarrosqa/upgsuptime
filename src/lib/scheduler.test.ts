@@ -64,6 +64,18 @@ describe("scheduler", () => {
     );
   });
 
+  it("does not overlap scheduler runs and allows the next tick", async () => {
+    mocks.queryResults.push([]);
+    const { runDueChecks } = await import("@/lib/scheduler");
+    const first = runDueChecks();
+    await expect(runDueChecks()).resolves.toEqual({ ran: 0 });
+    await first;
+    expect(mocks.db.select).toHaveBeenCalledTimes(1);
+    mocks.queryResults.push([]);
+    await expect(runDueChecks()).resolves.toEqual({ ran: 0 });
+    expect(mocks.db.select).toHaveBeenCalledTimes(2);
+  });
+
   it("continues running due monitors when one check fails", async () => {
     const firstMonitor = {
       id: "monitor-1",
