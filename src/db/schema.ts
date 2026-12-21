@@ -29,6 +29,7 @@ export const monitor = sqliteTable("monitor", {
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
+  clientName: text("client_name"),
   url: text("url").notNull(),
   intervalMinutes: integer("interval_minutes").notNull().default(5),
   timeoutSeconds: integer("timeout_seconds").notNull().default(15),

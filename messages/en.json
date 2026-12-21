@@ -58,6 +58,9 @@
     "detailKeywordModeAbsent": "must not contain"
   },
   "monitorForm": {
+    "clientName": "Client / group (optional)",
+    "clientPlaceholder": "e.g. North Agency",
+    "clientHint": "Organize your monitors. Not shown on the public status page.",
     "addFailed": "Failed to add monitor",
     "addSuccess": "Monitor added",
     "updateFailed": "Failed to update",
@@ -458,6 +461,21 @@
     "descending": "Descending"
   },
   "dashboard": {
+    "byClient": "By client",
+    "byStatus": "By status",
+    "groupBy": "Group monitors",
+    "clientFilter": "Filter by client",
+    "allClients": "All clients",
+    "unassigned": "Unassigned",
+    "clientOverview": "Client health",
+    "groupUp": "{count} up",
+    "groupDown": "{count} down",
+    "groupPending": "{count} pending",
+    "groupPaused": "{count} paused",
+    "groupAttention": "{count} need attention",
+    "sectionPending": "{count, plural, one {# pending} other {# pending}}",
+    "clearFilters": "Clear filters",
+    "fleetStatus": "Monitor status",
     "title": "Monitors",
     "allOperational": "All systems operational",
     "allPaused": "All monitors paused",
@@ -468,7 +486,7 @@
     "statLocationTooltip": "Where uptime checks are executed from (server/region label).",
     "statValueLocationUnknown": "this server",
     "statusPageLink": "Public status page",
-    "searchPlaceholder": "Search by name or URL…",
+    "searchPlaceholder": "Search by name, URL or client…",
     "emptyTitle": "No monitors yet",
     "emptyBody": "Add your first monitor to track uptime and response time.",
     "noSearchTitle": "No matches",
@@ -558,7 +576,7 @@
     }
   },
   "monitorsPage": {
-    "searchPlaceholder": "Search by name or URL…",
+    "searchPlaceholder": "Search by name, URL or client…",
     "addMonitor": "Add monitor",
     "pause": "Pause",
     "resume": "Resume",

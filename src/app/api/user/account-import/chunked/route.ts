@@ -225,6 +225,7 @@ export async function POST(request: Request) {
             id: m.id,
             userId,
             name: m.name,
+            clientName: m.clientName,
             url: m.url,
             intervalMinutes: m.intervalMinutes,
             timeoutSeconds: m.timeoutSeconds,

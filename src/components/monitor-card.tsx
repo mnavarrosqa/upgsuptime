@@ -30,6 +30,7 @@ import { MonitorStatusTopGlow } from "@/components/monitor-status-top-glow";
 type MonitorCardProps = {
   id: string;
   name: string;
+  clientName?: string | null;
   url: string;
   monitorType?: "http" | "keyword" | "dns" | "tcp" | null;
   paused?: boolean | null;
@@ -168,6 +169,7 @@ function StatusDot({
 export function MonitorCard({
   id,
   name,
+  clientName,
   url,
   monitorType,
   paused,
@@ -328,6 +330,8 @@ export function MonitorCard({
               />
             ) : null}
           </div>
+
+          {clientName && <p className="mt-1 truncate text-xs text-text-muted" title={clientName}>{clientName}</p>}
 
           {latest && !latest.ok && latest.message ? (
             <p className="mt-1.5 truncate pr-8 text-xs font-medium text-status-down" title={latest.message}>

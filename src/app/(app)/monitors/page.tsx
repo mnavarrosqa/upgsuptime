@@ -13,7 +13,8 @@ import {
   uptimePctFromCounts,
 } from "@/lib/monitor-public-status";
 
-export default async function MonitorsPage() {
+export default async function MonitorsPage({ searchParams }: { searchParams: Promise<{ client?: string | string[] }> }) {
+  const { client } = await searchParams;
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) redirect("/login");
 
@@ -72,6 +73,7 @@ export default async function MonitorsPage() {
   return (
     <DashboardContent
       monitors={monitors}
+      clientFilter={typeof client === "string" ? client : null}
       latestByMonitor={latestByMonitor}
       trendByMonitor={trendByMonitor}
       uptimeByMonitor={uptimeByMonitor}

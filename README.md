@@ -13,6 +13,14 @@ After pulling code, if the schema changed or you see DB errors: `npm run db:push
 
 ---
 
+## Organizing monitors by client
+
+Set the optional **Client** field when adding or editing a monitor (including bulk creation).
+The dashboard shows health by client; select a client to open its filtered monitor list.
+Switch between client and status grouping, or search by client name. Existing monitors remain
+unassigned until edited. Client names are private to each account and included in account
+exports/imports, not public status pages. Names are grouped case-insensitively.
+
 ## Production
 
 **Oracle Cloud (Always Free):** step-by-step guide with an install script, systemd service, HTTPS via Caddy and daily backups in [deploy/oracle/README.md](deploy/oracle/README.md).

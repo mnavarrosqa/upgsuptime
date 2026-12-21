@@ -56,6 +56,7 @@ export function AddMonitorForm({
 
   // Common fields
   const [name, setName] = useState("");
+  const [clientName, setClientName] = useState("");
   const [url, setUrl] = useState("");
   const [intervalMinutes, setIntervalMinutes] = useState(5);
   const [alertEmail, setAlertEmail] = useState(false);
@@ -99,6 +100,7 @@ export function AddMonitorForm({
   const isDirty =
     monitorType !== "http" ||
     name.trim().length > 0 ||
+    clientName.trim().length > 0 ||
     url.trim().length > 0 ||
     intervalMinutes !== 5 ||
     alertEmail ||
@@ -146,6 +148,7 @@ export function AddMonitorForm({
       const bodyObj: Record<string, unknown> = {
         type: monitorType,
         name,
+        clientName: clientName.trim() || null,
         url,
         intervalMinutes,
         alertEmail,
@@ -340,6 +343,12 @@ export function AddMonitorForm({
               required
               className={inputClass}
             />
+          </div>
+
+          <div>
+            <Label htmlFor="add-client" className={labelClass}>{tForm("clientName")}</Label>
+            <Input id="add-client" type="text" maxLength={80} value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder={tForm("clientPlaceholder")} className={inputClass} />
+            <p className="mt-1.5 text-xs text-text-muted">{tForm("clientHint")}</p>
           </div>
 
           <div>

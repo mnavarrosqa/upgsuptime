@@ -70,6 +70,7 @@ export function AddBulkMonitorsForm({
   const [pasteText, setPasteText] = useState("");
   const [parsingFile, setParsingFile] = useState(false);
 
+  const [clientName, setClientName] = useState("");
   const [intervalMinutes, setIntervalMinutes] = useState(5);
   const [timeoutSeconds, setTimeoutSeconds] = useState(15);
   const [method, setMethod] = useState<"GET" | "HEAD">("GET");
@@ -84,6 +85,7 @@ export function AddBulkMonitorsForm({
   const isDirty =
     rows.length > 0 ||
     pasteText.trim().length > 0 ||
+    clientName.trim().length > 0 ||
     intervalMinutes !== 5 ||
     timeoutSeconds !== 15 ||
     method !== "GET" ||
@@ -241,6 +243,7 @@ export function AddBulkMonitorsForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           items,
+          clientName: clientName.trim() || null,
           intervalMinutes,
           timeoutSeconds,
           method,
@@ -491,6 +494,12 @@ export function AddBulkMonitorsForm({
           </div>
         </div>
       )}
+
+      <div>
+        <Label htmlFor="bulk-client" className={labelClass}>{tForm("clientName")}</Label>
+        <Input id="bulk-client" type="text" maxLength={80} value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder={tForm("clientPlaceholder")} className={inputClass} />
+        <p className="mt-1.5 text-xs text-text-muted">{tForm("clientHint")}</p>
+      </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div>

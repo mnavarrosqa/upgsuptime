@@ -15,6 +15,7 @@ function baseMonitor(over: Partial<Monitor> = {}): Monitor {
     id: "m1",
     userId: "u1",
     name: "Test",
+    clientName: null,
     url: "https://example.com",
     intervalMinutes: 5,
     timeoutSeconds: 15,
