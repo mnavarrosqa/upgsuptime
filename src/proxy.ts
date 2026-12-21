@@ -5,6 +5,7 @@ import { isLoginRateLimited, recordLoginAttempt } from "@/lib/login-rate-limit";
 
 const PROTECTED_PREFIXES = [
   "/dashboard",
+  "/reports",
   "/monitors",
   "/api/monitors",
   "/api/admin",

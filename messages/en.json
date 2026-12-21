@@ -362,6 +362,7 @@
     "STATUS_PAGE_TAGLINE_TOO_LONG": "Tagline must be 400 characters or less."
   },
   "nav": {
+    "reports": "Reports",
     "more": "More",
     "appTitle": "UPG Monitor",
     "dashboard": "Dashboard",
@@ -391,6 +392,25 @@
     "floatingHelpBubbleAccount": "Account settings, status pages, exports, and API keys are covered in Help & Support.",
     "floatingHelpBubbleAdmin": "Admin tools have their own Help & Support articles, visible only to admins.",
     "floatingHelpDismiss": "Dismiss help tip"
+  },
+  "reports": {
+    "title": "Availability reports",
+    "download": "Download CSV",
+    "period": "Period",
+    "days": "Last {count} days",
+    "client": "Client",
+    "allClients": "All clients",
+    "unassigned": "Unassigned",
+    "apply": "Apply filters",
+    "availability": "Availability",
+    "checks": "Checks",
+    "failed": "Failed checks",
+    "latency": "Avg. successful response",
+    "method": "Availability is the percentage of successful recorded checks, weighted by check count. Maintenance checks are excluded; missing samples and paused periods do not imply uptime. It is not a time-based SLA. Client assignments reflect current settings. CSV is recalculated on download.",
+    "noDataCount": "{count, plural, one {# monitor has no recorded checks.} other {# monitors have no recorded checks.}}",
+    "empty": "No monitors match these filters.",
+    "monitorDetails": "Monitor breakdown",
+    "monitor": "Monitor"
   },
   "theme": {
     "switchToLight": "Switch to light theme",

@@ -21,6 +21,15 @@ Switch between client and status grouping, or search by client name. Existing mo
 unassigned until edited. Client names are private to each account and included in account
 exports/imports, not public status pages. Names are grouped case-insensitively.
 
+## Availability reports
+
+Open **Reports** to review the last 7, 30 or 90 days by current client assignment.
+Reports include all owned monitors, including those without recorded checks, and a
+CSV download. Availability is successful recorded checks divided by eligible checks
+(maintenance excluded), not a time-based SLA; successful latency excludes errors
+and missing latency samples. No observations are represented by an em dash or empty
+CSV value. The filter applies to both the page and CSV, which is recomputed at download time.
+
 ## Production
 
 **Oracle Cloud (Always Free):** step-by-step guide with an install script, systemd service, HTTPS via Caddy and daily backups in [deploy/oracle/README.md](deploy/oracle/README.md).
